@@ -17,7 +17,7 @@ def main():
         print("Folder mlruns tidak ditemukan, tidak ada yang diunggah.")
         return
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
     archive_name = f"mlruns_{timestamp}.zip"
     print(f"Membuat arsip {archive_name} ...")
     with zipfile.ZipFile(archive_name, "w", zipfile.ZIP_DEFLATED) as zf:
