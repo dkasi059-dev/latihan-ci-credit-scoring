@@ -9,10 +9,7 @@ on:
       - main
 
 env:
-  CSV_URL: "latihan-ci-credit-scoring/train_pca.csv"
-
-permissions:
-  contents: write
+  CSV_URL: "train_pca.csv"
 
 jobs:
   build:
@@ -27,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install MLflow dependencies
         run: |
           python -m pip install --upgrade pip
           pip install mlflow pandas numpy scikit-learn joblib
@@ -36,10 +33,15 @@ jobs:
         run: |
           mlflow run . --env-manager=local --experiment-name "Latihan Credit Scoring"
 
-      - name: Save mlruns to repo
+      - name: Install Google Drive dependencies
         run: |
-          git config --global user.name "${{ secrets.username }}"
-          git config --global user.email "${{ secrets.email }}"
-          git add mlruns/
-          git commit -m "Save mlruns from CI run" || true
-          git push origin main
+          pip install --upgrade google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client
+
+      - name: Upload mlruns to Google Drive
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          python upload_to_gdrive.py
