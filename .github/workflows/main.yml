@@ -9,7 +9,7 @@ on:
       - main
 
 env:
-  CSV_URL: "MLproject/train_pca.csv"
+  CSV_URL: "latihan-ci-credit-scoring/train_pca.csv"
 
 jobs:
   build:
