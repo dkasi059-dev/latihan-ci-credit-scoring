@@ -13,17 +13,17 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE
       - uses: actions/checkout@v3
 
-      # Setup Python 3.12.7
-      - name: Set up Python 3.12.7
-        uses: actions/setup-python@v4
+      # Setup Python 3.12.16
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12.7"
+          python-version: "3.12.16"
 
       # Check Env Variables
       - name: Check Env
