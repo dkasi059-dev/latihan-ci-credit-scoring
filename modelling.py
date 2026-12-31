@@ -8,13 +8,13 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 # 1. Tentukan tracking URI
-#    - Di lokal: default ke http://127.0.0.1:5000/
-#    - Di CI: dibaca dari environment variable MLFLOW_TRACKING_URI
 tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000/")
 mlflow.set_tracking_uri(tracking_uri)
 
-# 2. Tentukan nama eksperimen
-mlflow.set_experiment("Latihan Credit Scoring")
+# 2. Tentukan nama eksperimen HANYA jika tidak dijalankan via `mlflow run`
+#    (saat `mlflow run` dipakai, eksperimen sudah diatur oleh --experiment-name)
+if "MLFLOW_RUN_ID" not in os.environ:
+    mlflow.set_experiment("Latihan Credit Scoring")
 
 # 3. Baca parameter dari MLproject (jika ada)
 n_estimators = int(sys.argv[1]) if len(sys.argv) > 1 else 505
@@ -44,10 +44,8 @@ with mlflow.start_run():
         random_state=42
     )
 
-    # Latih terlebih dahulu agar model yang disimpan sudah terlatih
     model.fit(X_train, y_train)
 
-    # Simpan model dengan format skops yang aman
     mlflow.sklearn.log_model(
         sk_model=model,
         name="model",
@@ -55,6 +53,5 @@ with mlflow.start_run():
         skops_trusted_types=["sklearn.tree._tree.Tree"]
     )
 
-    # Evaluasi dan catat metrik
     accuracy = model.score(X_test, y_test)
     mlflow.log_metric("accuracy", accuracy)
